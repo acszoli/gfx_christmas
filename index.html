@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gumiflex hógömb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: everything is placed in the 2840 px wide design grid of the layout sketch and scaled by --u
+     (screen pixels per design pixel). Top to bottom: logo, snow globe in front of a huge faint logo,
+     brass button on the globe's base, hint, lettering, message. Single frosty-blue theme by choice. */
+  --u:.4;
+  --navy:#141e47;
+  --ink:#1b2850;
+  --floor:#7a90a9;
+  --display:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{height:100%;background:var(--floor)}
+body{
+  margin:0;min-height:100%;position:relative;overflow-x:hidden;
+  background:var(--floor);color:var(--navy);font-family:var(--body);
+}
+.bgwrap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.bg{
+  position:absolute;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 80%,transparent 100%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,#000 0,#000 80%,transparent 100%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);
+  mask-composite:intersect;
+}
+.bg img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.page{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding-bottom:48px}
+.stage{position:relative;width:100%;height:600px;overflow:hidden}
+.stage > *{position:absolute}
+.wm{display:block;filter:brightness(0) invert(1);opacity:.24;pointer-events:none;user-select:none}
+.globe{transform-origin:50% 90%}
+.globe img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.globe canvas{position:absolute;display:block;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.brand{pointer-events:none}
+.brand img{display:block;width:100%;height:auto}
+
+/* brass button, like the rings on the globe's base */
+.brass{
+  left:50%;top:420px;transform:translate(-50%,-50%);z-index:4;
+  font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:.04em;color:var(--navy);
+  padding:13px 38px;border-radius:999px;cursor:pointer;border:1px solid #6b4a2b;
+  background:
+    linear-gradient(180deg,rgba(255,250,235,.7) 0%,rgba(255,250,235,0) 46%),
+    linear-gradient(180deg,#f2dcae 0%,#d8b57d 32%,#b58a56 58%,#8b6339 82%,#c9a06a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,246,222,.95),
+    inset 0 -3px 5px rgba(70,42,16,.55),
+    0 0 0 3px rgba(16,28,48,.4),
+    0 0 0 5px #cba76f,
+    0 0 0 6px #7a5a38,
+    0 10px 20px rgba(5,14,30,.5);
+  text-shadow:0 1px 0 rgba(255,240,208,.8),0 -1px 0 rgba(90,60,28,.2);
+  overflow:hidden;isolation:isolate;
+  transition:filter .15s ease;
+}
+.brass::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);
+  transform:translateX(-120%);animation:sheen 4.6s ease-in-out infinite;
+}
+@keyframes sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.brass:hover{filter:brightness(1.07)}
+.brass:active{transform:translate(-50%,calc(-50% + 2px));filter:brightness(.96)}
+.brass:focus-visible{outline:3px solid #fff;outline-offset:9px}
+
+.controls{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 16px}
+#hint{margin:0;color:var(--ink);font-size:15px}
+#note{margin:0;max-width:36ch;text-align:center;color:var(--ink);font-size:14px;line-height:1.45}
+.greeting{text-align:center;margin-top:22px;padding:0 16px}
+.greeting h1{margin:0 0 18px;line-height:0}
+.greeting h1 img{display:block;width:min(92vw,640px);height:auto;margin:0 auto}
+.greeting p{margin:0;color:var(--ink);font-size:17px;line-height:1.55;text-wrap:balance}
+@media (min-width:900px){.brass{font-size:24px;padding:15px 44px}.greeting p{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.brass::after{animation:none;display:none}.brass{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="bgwrap"><div class="bg" id="bg"><img src="bg.jpg" width="2840" height="1844" alt="" aria-hidden="true"></div></div>
+
+<main class="page">
+  <section class="stage" id="stage">
+    <img class="wm" id="wm" src="logo_dark.svg" alt="" aria-hidden="true">
+    <div class="globe" id="globe">
+      <img src="globe.webp" width="1052" height="1182" alt="Üveggömb havas hegyi faluval, kanyargó úttal, autóval és egy hóval borított téli gumiabronccsal a dombon.">
+      <canvas id="fx" width="1254" height="1254" aria-hidden="true"></canvas>
+    </div>
+    <div class="brand" id="brand"><img src="logo_dark.svg" width="374" height="90" alt="Gumiflex – úton tartunk"></div>
+    <button id="snowBtn" class="brass" type="button">Havazzon!</button>
+  </section>
+
+  <div class="controls">
+    <p id="hint">Kattints a gömbre, vagy rázd meg a telefont.</p>
+    <p id="note" hidden>A rázás ebben a böngészőben nem érhető el. Nyisd meg a linket a telefon böngészőjében (Safari vagy Chrome), és engedélyezd a mozgásérzékelőt. Addig a kattintás működik.</p>
+  </div>
+
+  <section class="greeting">
+    <h1><img src="felirat.svg" width="667" height="260" alt="Boldog karácsonyt!"></h1>
+    <p>Köszönjük az idei közös munkát és a bizalmat!<br>Békés ünnepeket és sikeres új évet kíván a Gumiflex csapata.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* Light and snow layer: all coordinates are in the 1254 x 1254 space of the first picture. */
+const S=1254,CX=626,CY=545,R=509,TAU=Math.PI*2;
+const DEBUG=/[?&]debug/.test(location.search);
+const root=document.documentElement;
+const stage=document.getElementById('stage');
+const globeEl=document.getElementById('globe');
+const cv=document.getElementById('fx');
+const ctx=cv.getContext('2d');
+const btn=document.getElementById('snowBtn');
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scale=1,u=.4;
+
+/* Design grid (2840 px wide). The globe picture is cropped to its outline at (GX,GY);
+   the light layer's square sits in the full picture at (OX,OY). */
+const DX=1419;                       // globe centre
+const GX=891,GY=311,GW=1052,GH=1182; // crop box of globe.webp
+const OX=793,OY=295;
+const BASEY=1480,BTNY=1395,STAGEH=1540;
+const WM={x:116,y:574,w:2614};       // faint logo behind the globe
+const LOGO={x:996,y:67,w:843};       // logo on top
+
+function resize(){
+  const w=cv.clientWidth;
+  if(!w)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(w*dpr);
+  cv.height=cv.width;
+  scale=cv.width/S;
+}
+function box(el,x,y,w,h){
+  el.style.left=x+'px';el.style.top=y+'px';
+  if(w!=null)el.style.width=w+'px';
+  if(h!=null)el.style.height=h+'px';
+}
+function layout(){
+  const vw=root.clientWidth||window.innerWidth;
+  const gw=Math.min(vw*.94,680);              // globe diameter on screen
+  u=gw/(2*R);                                  // screen pixels per design pixel
+  root.style.setProperty('--u',u.toFixed(5));
+  const cx=vw/2;
+  const X=function(x){return cx+(x-DX)*u;};
+  stage.style.height=(STAGEH*u)+'px';
+  // faint logo: bleeds off the screen on phones, shrinks to fit on narrower desktop windows
+  let wmW=WM.w*u;
+  if(vw>=900)wmW=Math.min(wmW,vw*.97);
+  const wmH=wmW*90/374,wmMid=(WM.y+WM.w*90/374/2)*u;
+  box(document.getElementById('wm'),cx-wmW/2,wmMid-wmH/2,wmW,null);
+  box(document.getElementById('bg'),cx-1420*u,0,2840*u,1844*u);   // the original picture with its background
+  box(globeEl,X(GX),GY*u,GW*u,GH*u);
+  globeEl.style.transformOrigin=((DX-GX)*u)+'px '+((BASEY-GY)*u)+'px';
+  box(cv,(OX-GX)*u,(OY-GY)*u,S*u,S*u);
+  const lw=Math.min(LOGO.w*u,620);
+  box(document.getElementById('brand'),cx-lw/2,LOGO.y*u,lw,null);
+  btn.style.top=(BTNY*u)+'px';
+  resize();
+}
+window.addEventListener('resize',layout);
+layout();
+
+/* ---------- lights (positions read off the picture) ---------- */
+const WARM=[255,205,120];
+const lights=[];
+function add(x,y,r,a,col,kind,g){lights.push({x:x,y:y,r:r,a:a,c:col||WARM,kind:kind||'lamp',g:g||0,ph:Math.random()*TAU,f:.9+Math.random()*1.4,d:0});}
+// village windows
+[[345,465],[341,481],[351,481],[368,481],[377,482],[396,483],[404,465],[410,483],[318,483],
+ [455,447],[469,447],[527,489],[519,509],[536,509],[528,513],[499,508],
+ [445,521],[452,521],[459,522],[478,523],[608,512]].forEach(function(p){add(p[0],p[1],20,.5,null,'window',p[0]<420?0:p[0]<480?1:p[0]<560?2:3);});
+// road lamps
+[[433,585],[480,578],[530,605],[476,685],[570,635],[600,587],[635,578],[655,572],[572,561],[598,558],[621,552],[654,544],[913,711],[707,805]]
+  .sort(function(a,b){return b[1]-a[1];})
+  .forEach(function(p,i){add(p[0],p[1],46,.7,null,'lamp',i%4);});
+// bridge, tyre and snowy hill glows
+add(485,826,64,.85,null,'lamp',1);
+add(787,610,92,.55,null,'glow',2);
+add(823,580,70,.4,null,'glow',3);
+add(957,597,84,.45,null,'glow',1);
+// car lights
+const tail=[];
+// soft glow of the car's lights on the road ahead of it
+add(640,708,120,.5,[255,226,160],'beam',3);
+[[729,702],[781,695],[747,671]].forEach(function(p,i){
+  add(p[0],p[1],i<2?30:18,.75,[255,70,50],'tail',3);tail.push(lights[lights.length-1]);
+});
+lights.forEach(function(L){L.d=Math.max(0,(900-L.y)/900*1.8);});
+// glints on the glass
+const flares=[{x:640,y:55,r:70,ph:0},{x:155,y:352,r:55,ph:2},{x:1103,y:442,r:55,ph:4}];
+
+let pulseAt=-99;
+
+function drawLight(L,t){
+  // four groups of lights take turns: each one swells while the others dim
+  let du=Math.abs((t/1.1)%4-L.g);du=Math.min(du,4-du);
+  const env=Math.max(0,1-du/1.0),e=env*env*(3-2*env);
+  const base=(.3+1.05*e)*(.9+.1*Math.sin(t*L.f*2+L.ph));
+  const wave=Math.exp(-Math.pow(t-pulseAt-L.d,2)/(2*.16*.16));
+  let k=base*(1+.4*turb)+wave*1.5;
+  if(L.kind==='tail'){
+    const since=t-pulseAt;
+    const brake=(since>0&&since<1.1)?(Math.sin(since*14)>0?1:.25):0;
+    k=base+brake*1.6;
+  }
+  const a=Math.min(1,L.a*k);
+  const r=L.r*(1+.15*(k-1));
+  const g=ctx.createRadialGradient(L.x,L.y,0,L.x,L.y,r);
+  const c=L.c;
+  g.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)+')');
+  g.addColorStop(.35,'rgba('+c[0]+','+Math.round(c[1]*.85)+','+Math.round(c[2]*.6)+','+(a*.35).toFixed(3)+')');
+  g.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(L.x,L.y,r,0,TAU);ctx.fill();
+}
+function drawFlare(F,t){
+  const k=Math.pow(Math.max(0,Math.sin(t*1.1+F.ph)),3);
+  const a=.15+.6*k;
+  const g=ctx.createRadialGradient(F.x,F.y,0,F.x,F.y,F.r*.5);
+  g.addColorStop(0,'rgba(255,250,230,'+a.toFixed(3)+')');g.addColorStop(1,'rgba(255,250,230,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(F.x,F.y,F.r*.5,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,252,240,'+(a*.9).toFixed(3)+')';
+  ctx.lineWidth=2.2;ctx.lineCap='round';
+  const len=F.r*(.55+.7*k);
+  ctx.beginPath();
+  ctx.moveTo(F.x-len,F.y);ctx.lineTo(F.x+len,F.y);
+  ctx.moveTo(F.x,F.y-len);ctx.lineTo(F.x,F.y+len);
+  ctx.stroke();
+}
+
+/* ---------- snow ---------- */
+const N=380;
+const flakes=[];
+for(let i=0;i<N;i++){
+  flakes.push({x:0,y:0,vx:0,vy:0,r:2.2+Math.random()*4.4,ph:Math.random()*TAU,on:false,fade:0,a:1,floor:900});
+}
+const AMB=120;
+function inGlobe(x,y,m){const dx=x-CX,dy=y-CY;return dx*dx+dy*dy<(R-m)*(R-m);}
+function respawnAmb(f,anywhere){
+  let x,y,n=0;
+  if(anywhere){
+    do{x=CX-R+Math.random()*2*R;y=60+Math.random()*820;n++;}while(!inGlobe(x,y,22)&&n<80);
+  }else{
+    // new flakes enter from just above the glass, spread over its whole width
+    x=CX-R*.96+Math.random()*R*1.92;
+    const dx=x-CX;
+    y=CY-Math.sqrt(Math.max(0,R*R-dx*dx))-10-Math.random()*90;
+  }
+  f.x=x;f.y=y;f.vy=30+f.r*9;f.dx=(Math.random()-.5)*10;f.floor=860+Math.random()*70;f.a=0;
+}
+for(let i=0;i<AMB;i++){
+  const f={x:0,y:0,vx:0,vy:0,r:2.2+Math.random()*2.6,ph:Math.random()*TAU,on:true,fade:0,a:0,floor:900,amb:true,dx:0};
+  respawnAmb(f,true);
+  f.a=.85;
+  flakes.push(f);
+}
+let turb=0,shake=0;
+
+function randomInGlobe(){
+  let x,y;
+  do{x=CX-R+Math.random()*2*R;y=50+Math.random()*740;}while(!inGlobe(x,y,16));
+  return [x,y];
+}
+function stir(power){
+  shake=Math.min(1,shake+.9);
+  turb=1;
+  for(const f of flakes){
+    if(f.amb)continue;
+    f.floor=878+Math.random()*58;
+    if(f.on&&!f.fade){
+      f.vx+=(Math.random()-.5)*400;
+      f.vy-=Math.random()*340;
+    }else{
+      const p=randomInGlobe();
+      f.x=p[0];f.y=p[1];
+      f.vx=(Math.random()-.5)*300*power;
+      f.vy=(Math.random()-.5)*300*power;
+      f.on=true;f.fade=0;f.a=1;
+    }
+  }
+  pulseAt=performance.now()/1000;
+  const h=document.getElementById('hint');
+  h.textContent='Még egyszer? Kattints vagy rázd meg újra.';
+}
+
+function updateFlakes(t,dt){
+  turb=Math.max(0,turb-dt/7);
+  for(const f of flakes){
+    if(f.amb){
+      f.y+=f.vy*dt;f.x+=(Math.sin(t*.7+f.ph)*16+f.dx)*dt;
+      const d=Math.hypot(f.x-CX,f.y-CY);
+      if(f.y>f.floor||d>R+110){respawnAmb(f,false);}
+      else{f.a=.85*Math.min(1,Math.max(0,(f.floor-f.y)/70))*Math.min(1,Math.max(0,(R-6-d)/50));}
+      continue;
+    }
+    if(!f.on)continue;
+    if(f.fade){f.a-=dt*1.4;if(f.a<=0){f.on=false;f.fade=0;}continue;}
+    const wx=(26+300*turb)*Math.sin(t*(1.3+turb*1.2)+f.y*.012+f.ph);
+    const wy=-turb*140*Math.cos(t*1.7+f.x*.015+f.ph);
+    const fall=55+f.r*14;
+    const k=1.8;
+    f.vx+=(wx-f.vx)*k*dt;
+    f.vy+=(fall+wy-f.vy)*k*dt;
+    f.x+=f.vx*dt;f.y+=f.vy*dt;
+    const dx=f.x-CX,dy=f.y-CY,d=Math.hypot(dx,dy);
+    if(d>R-12){
+      const nx=dx/d,ny=dy/d;
+      f.x=CX+nx*(R-12);f.y=CY+ny*(R-12);
+      const dot=f.vx*nx+f.vy*ny;
+      if(dot>0){f.vx-=1.6*dot*nx;f.vy-=1.6*dot*ny;}
+    }
+    if(f.y>=f.floor){
+      f.y=f.floor;
+      if(turb>.3){f.vy=-Math.abs(f.vy)*.6-60;}
+      else{f.fade=1;f.vx=0;f.vy=0;}
+    }
+  }
+}
+function drawFlakes(){
+  // soft blue edge first so white flakes stay visible on the pale sky
+  for(const f of flakes){
+    if(!f.on)continue;
+    ctx.globalAlpha=.3*f.a;
+    ctx.fillStyle='#5f86b8';
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r+1.8,0,TAU);ctx.fill();
+  }
+  for(const f of flakes){
+    if(!f.on)continue;
+    ctx.globalAlpha=.97*f.a;
+    if(f.r>4.9){
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8;ctx.lineCap='round';
+      const L=f.r*1.5;
+      ctx.beginPath();
+      for(let i=0;i<3;i++){
+        const a=f.ph+i*Math.PI/3,dx=Math.cos(a)*L,dy=Math.sin(a)*L;
+        ctx.moveTo(f.x-dx,f.y-dy);ctx.lineTo(f.x+dx,f.y+dy);
+      }
+      ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.x,f.y,f.r*.5,0,TAU);ctx.fill();
+    }else{
+      ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,TAU);ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ---------- main loop ---------- */
+let last=0;
+function frame(now){
+  const t=now/1000;
+  const dt=Math.min(.05,last?t-last:.016);
+  last=t;
+  updateFlakes(t,dt);
+  shake=Math.max(0,shake-dt*1.1);
+  if(!reduce){
+    globeEl.style.transform=shake>.002?'rotate('+(Math.sin(t*34)*.012*shake*shake).toFixed(5)+'rad)':'';
+  }
+
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,S,S);
+
+  ctx.save();
+  // keep everything inside the glass, above the base
+  ctx.beginPath();ctx.arc(CX,CY,R-6,0,TAU);ctx.clip();
+  ctx.beginPath();ctx.rect(0,0,S,945);ctx.clip();
+
+  ctx.globalCompositeOperation='screen';
+  for(const L of lights)drawLight(L,t);
+  for(const F of flares)drawFlare(F,t);
+  ctx.globalCompositeOperation='source-over';
+  drawFlakes();
+  ctx.restore();
+
+  if(DEBUG){
+    ctx.strokeStyle='red';ctx.lineWidth=3;ctx.beginPath();ctx.arc(CX,CY,R,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,945);ctx.lineTo(S,945);ctx.stroke();
+    ctx.fillStyle='lime';
+    for(const L of lights){ctx.fillRect(L.x-3,L.y-3,6,6);}
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+let motionOn=false,lastM=null,lastShakeAt=0,gotMotion=false,watching=false;
+function showNote(){document.getElementById('note').hidden=false;}
+function watchMotion(){
+  // phones send motion data all the time; if none arrives, shaking cannot work here
+  if(watching||!(window.matchMedia&&matchMedia('(pointer: coarse)').matches))return;
+  watching=true;
+  setTimeout(function(){if(!gotMotion)showNote();},2500);
+}
+function onMotion(e){
+  gotMotion=true;
+  const a=e.accelerationIncludingGravity;
+  if(!a||a.x==null)return;
+  const m=Math.hypot(a.x,a.y,a.z);
+  if(lastM!=null){
+    const d=Math.abs(m-lastM);
+    const now=performance.now();
+    if(d>12&&now-lastShakeAt>900){lastShakeAt=now;stir(1.2);}
+  }
+  lastM=m;
+}
+function enableMotion(){
+  if(motionOn||typeof DeviceMotionEvent==='undefined')return;
+  try{
+    if(typeof DeviceMotionEvent.requestPermission==='function'){
+      DeviceMotionEvent.requestPermission().then(function(r){
+        if(r==='granted'){window.addEventListener('devicemotion',onMotion);motionOn=true;watchMotion();}
+        else{showNote();}
+      }).catch(function(){showNote();});
+    }else{
+      window.addEventListener('devicemotion',onMotion);motionOn=true;watchMotion();
+    }
+  }catch(e){}
+}
+function trigger(){enableMotion();stir(1);}
+
+cv.addEventListener('pointerdown',trigger);
+document.getElementById('snowBtn').addEventListener('click',trigger);
+// Android and desktop browsers need no permission, so shake works before the first tap there.
+try{
+  if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission!=='function'){enableMotion();}
+}catch(e){}
+})();
+</script>
+</body>
+</html>
